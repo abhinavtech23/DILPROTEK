@@ -1,74 +1,135 @@
 import 'package:flutter/material.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
+import '../../core/theme/app_theme.dart';
 
 class DigitalHeartTwin extends StatelessWidget {
-  final double riskScore; // 0 to 100
+  final double riskScore;
+  final int? heartRate;
+  final double height;
 
-  const DigitalHeartTwin({super.key, required this.riskScore});
+  const DigitalHeartTwin({
+    super.key,
+    required this.riskScore,
+    this.heartRate,
+    this.height = 240,
+  });
 
   @override
   Widget build(BuildContext context) {
-    // 🧠 Visualization Logic:
-    // If risk is High (>50%), make background red-tinted.
-    Color bgColor = riskScore > 50 
-        ? Colors.red.withValues(alpha: 0.1) 
-        : Colors.blue.withValues(alpha: 0.1);
+    final bool isHighRisk = riskScore >= 60;
+    final bool isModerateRisk = riskScore >= 30 && riskScore < 60;
+
+    final Color accentColor = isHighRisk
+        ? AppTheme.alertRed
+        : (isModerateRisk ? AppTheme.warnAmber : AppTheme.safeGreen);
+    final Color bgColor = isHighRisk
+        ? AppTheme.alertRedSoft
+        : (isModerateRisk ? AppTheme.warnAmberSoft : AppTheme.safeGreenSoft);
+    final String statusLabel = isHighRisk
+        ? "High Strain Detected"
+        : (isModerateRisk ? "Moderate Strain" : "Optimal Rhythm");
 
     return Container(
-      height: 350,
+      height: height,
       width: double.infinity,
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: riskScore > 50 ? Colors.red.withValues(alpha: 0.3) : Colors.teal.withValues(alpha: 0.3),
-          width: 2,
+          color: accentColor.withValues(alpha: 0.28),
+          width: 1.5,
         ),
       ),
       child: Stack(
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(24),
-            child: ModelViewer(
-              // ✅ SRC: Use your local asset if you have it, otherwise use this web fallback
-              src: 'assets/lowpoly_human_heart.glb', 
-              // Fallback URL if local file is missing:
-              // src: 'https://modelviewer.dev/shared-assets/models/Astronaut.glb',
-              
-              alt: "Digital Twin of Heart",
-              ar: true,
+            child: const ModelViewer(
+              src: 'assets/lowpoly_human_heart.glb',
+              alt: "3D Digital Twin of Heart",
+              ar: false,
               autoRotate: true,
-              autoPlay: true, // ✅ Ensures animation plays
+              autoPlay: true,
               cameraControls: true,
               backgroundColor: Colors.transparent,
             ),
           ),
-          
-          // Data Overlay
           Positioned(
-            bottom: 20,
-            left: 20,
+            top: 12,
+            right: 12,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
-                color: Colors.black87,
-                borderRadius: BorderRadius.circular(20),
+                color: Colors.white.withValues(alpha: 0.9),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppTheme.borderLight),
               ),
-              child: Row(
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.monitor_heart, 
-                    color: riskScore > 50 ? Colors.red : Colors.greenAccent, 
-                    size: 20
-                  ),
-                  const SizedBox(width: 8),
+                  Icon(Icons.view_in_ar_rounded, size: 14, color: AppTheme.primaryTeal),
+                  SizedBox(width: 4),
                   Text(
-                    riskScore > 50 ? "High Strain Detected" : "Optimal Rhythm",
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    "3D Twin",
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.darkNavy,
+                    ),
                   ),
                 ],
               ),
             ),
-          )
+          ),
+          Positioned(
+            bottom: 12,
+            left: 12,
+            right: 12,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: AppTheme.darkNavy.withValues(alpha: 0.88),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.monitor_heart_rounded, color: accentColor, size: 16),
+                      const SizedBox(width: 6),
+                      Text(
+                        statusLabel,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (heartRate != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.92),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppTheme.borderLight),
+                    ),
+                    child: Text(
+                      "$heartRate bpm",
+                      style: const TextStyle(
+                        color: AppTheme.darkNavy,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );
